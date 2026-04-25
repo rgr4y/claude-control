@@ -10,6 +10,7 @@ interface Props {
   staleCount: number;
   hideStale: boolean;
   onToggleHideStale: () => void;
+  buildInfo?: { arch: string; gitHash: string; isDev: boolean } | null;
 }
 
 export function DashboardHeader({
@@ -20,6 +21,7 @@ export function DashboardHeader({
   staleCount,
   hideStale,
   onToggleHideStale,
+  buildInfo,
 }: Props) {
   return (
     <header className="mb-10">
@@ -36,6 +38,11 @@ export function DashboardHeader({
           </div>
         </div>
         <div className="flex items-center gap-3">
+          {buildInfo?.isDev && (
+            <span className="text-[10px] text-zinc-700 font-mono select-none">
+              {buildInfo.arch} {buildInfo.gitHash}
+            </span>
+          )}
           {/* View controls group: view mode toggle + stale toggle */}
           <div className="flex items-center gap-1.5">
             <div className="flex items-center bg-zinc-900/80 border border-zinc-800/50 rounded-lg titlebar-no-drag">

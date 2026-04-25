@@ -13,6 +13,9 @@ interface GitHubRelease {
 
 export async function GET() {
   const current = packageJson.version;
+  const arch = process.arch;
+  const gitHash = process.env.NEXT_PUBLIC_GIT_HASH ?? "unknown";
+  const isDev = process.env.NODE_ENV === "development";
 
   try {
     const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`, {
@@ -39,8 +42,11 @@ export async function GET() {
       updateAvailable,
       releaseUrl: release.html_url,
       downloadUrl: dmgAsset?.browser_download_url ?? release.html_url,
+      arch,
+      gitHash,
+      isDev,
     });
   } catch {
-    return NextResponse.json({ current, latest: null, updateAvailable: false });
+    return NextResponse.json({ current, latest: null, updateAvailable: false, arch, gitHash, isDev });
   }
 }

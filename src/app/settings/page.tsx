@@ -10,6 +10,9 @@ interface VersionInfo {
   updateAvailable: boolean;
   releaseUrl?: string;
   downloadUrl?: string;
+  arch?: string;
+  gitHash?: string;
+  isDev?: boolean;
 }
 
 interface OptionDef {
@@ -340,23 +343,30 @@ export default function SettingsPage() {
                   <span className="text-xs text-zinc-600">up to date</span>
                 )}
               </div>
-              {versionInfo.updateAvailable && versionInfo.downloadUrl && (
-                <a
-                  href={versionInfo.downloadUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-amber-300 hover:text-amber-200 bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/20 hover:border-amber-500/30 transition-colors"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
-                    />
-                  </svg>
-                  Download Update
-                </a>
-              )}
+              <div className="flex items-center gap-3 ml-auto">
+                {(versionInfo.arch || (versionInfo.gitHash && versionInfo.gitHash !== "unknown")) && (
+                  <span className="text-xs text-zinc-700 font-mono">
+                    {versionInfo.arch}{versionInfo.gitHash && versionInfo.gitHash !== "unknown" ? ` ${versionInfo.gitHash}` : ""}
+                  </span>
+                )}
+                {versionInfo.updateAvailable && versionInfo.downloadUrl && (
+                  <a
+                    href={versionInfo.downloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-amber-300 hover:text-amber-200 bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/20 hover:border-amber-500/30 transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
+                      />
+                    </svg>
+                    Download Update
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </section>

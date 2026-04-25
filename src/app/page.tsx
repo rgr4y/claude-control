@@ -40,6 +40,7 @@ export default function Dashboard() {
   });
   const [dismissToast, setDismissToast] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<{ latest: string; downloadUrl: string } | null>(null);
+  const [buildInfo, setBuildInfo] = useState<{ arch: string; gitHash: string; isDev: boolean } | null>(null);
   const [updateDismissed, setUpdateDismissed] = useState(false);
   // Optimistic approve/reject state: sessionId → { action, timestamp }
   const [actedSessions, setActedSessions] = useState<Record<string, { action: "approve" | "reject"; at: number }>>({});
@@ -98,9 +99,12 @@ export default function Dashboard() {
   useEffect(() => {
     fetch("/api/version")
       .then((r) => r.json())
-      .then((v: { updateAvailable: boolean; latest: string; downloadUrl?: string }) => {
+      .then((v: { updateAvailable: boolean; latest: string; downloadUrl?: string; arch?: string; gitHash?: string; isDev?: boolean }) => {
         if (v.updateAvailable && v.downloadUrl) {
           setUpdateInfo({ latest: v.latest, downloadUrl: v.downloadUrl });
+        }
+        if (v.arch && v.gitHash) {
+          setBuildInfo({ arch: v.arch, gitHash: v.gitHash, isDev: v.isDev ?? false });
         }
       })
       .catch(() => {});
@@ -303,6 +307,7 @@ export default function Dashboard() {
         staleCount={staleCount}
         hideStale={hideStale}
         onToggleHideStale={handleToggleHideStale}
+        buildInfo={buildInfo}
       />
 
       {isLoading && sessions.length === 0 && (

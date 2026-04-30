@@ -93,8 +93,8 @@ export function TerminalGrid({ sessions, toggleState }: TerminalGridProps) {
   // Show fullscreen focused pane
   if (focusedSession) {
     return (
-      <div className="flex flex-col gap-4 h-full">
-        <div className="flex items-center justify-between mb-2">
+      <div className="flex flex-col gap-4" style={{ height: "calc(100vh - 220px)" }}>
+        <div className="flex items-center justify-between mb-2 shrink-0">
           <h3 className="text-sm font-semibold text-zinc-300">
             {focusedSession.repoName ||
               focusedSession.workingDirectory.split("/").pop()}
@@ -212,7 +212,7 @@ export function TerminalGrid({ sessions, toggleState }: TerminalGridProps) {
       )}
       <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 600px), 1fr))" }}>
         {displaySessions.map((session) => (
-          <div key={session.id} style={{ minHeight: "320px" }}>
+          <div key={session.id} style={{ height: "400px" }}>
             <TerminalPane
               session={session}
               toggleState={toggleState}

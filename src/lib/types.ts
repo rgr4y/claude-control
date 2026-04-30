@@ -1,4 +1,24 @@
-export type ViewMode = "grid" | "list";
+export type ViewMode = "grid" | "list" | "terminal";
+
+export interface TerminalToggleState {
+  conversation: boolean;
+  tools: boolean;
+  tokens: boolean;
+  full: boolean;
+  toolsFull: boolean;
+  raw: boolean;
+  condense: 0 | 1 | 2;
+}
+
+export const defaultTerminalToggles: TerminalToggleState = {
+  conversation: true,
+  tools: true,
+  tokens: false,
+  full: false,
+  toolsFull: false,
+  raw: false,
+  condense: 0,
+};
 
 export type SessionStatus = "working" | "idle" | "waiting" | "errored" | "finished";
 
@@ -29,6 +49,7 @@ export interface ClaudeSession {
   prUrl: string | null;
   orphaned: boolean;
   tmuxSession: string | null;
+  historical?: boolean;
 }
 
 export interface GitSummary {

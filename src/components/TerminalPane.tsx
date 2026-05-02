@@ -94,6 +94,7 @@ export function TerminalPane({ session, toggleState, focused, onFocus }: Termina
   const toggleStateRef = useRef(toggleState);
   const [isPaused, setIsPaused] = useState(false);
   const isPausedRef = useRef(isPaused);
+  const [isLoading, setIsLoading] = useState(true);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
 
   // Close context menu on click outside
@@ -185,6 +186,7 @@ export function TerminalPane({ session, toggleState, focused, onFocus }: Termina
       termRef.current = term;
       fitAddonRef.current = fitAddon;
       rerenderBuffer(toggleStateRef.current);
+      setIsLoading(false);
     }
 
     init();
@@ -343,6 +345,14 @@ export function TerminalPane({ session, toggleState, focused, onFocus }: Termina
 
       {/* Terminal container / Raw overlay */}
       <div className="flex-1 min-h-0 relative w-full h-full">
+        {isLoading && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#0a0a0f]">
+            <div className="flex items-center gap-2 text-zinc-600 text-xs">
+              <div className="w-3.5 h-3.5 rounded-full border border-zinc-700 border-t-zinc-400 animate-spin" />
+              Loading...
+            </div>
+          </div>
+        )}
         {rawMode ? (
           <div className="absolute inset-0 overflow-y-auto p-4 bg-[#0a0a0f] z-10 custom-scrollbar">
             {bufferRef.current.map((msg, i) => (

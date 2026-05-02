@@ -90,49 +90,6 @@ export function TerminalGrid({ sessions, toggleState }: TerminalGridProps) {
     ? displaySessions.find((s) => s.id === focusedSessionId)
     : null;
 
-  // Show fullscreen focused pane
-  if (focusedSession) {
-    return (
-      <div className="flex flex-col gap-4" style={{ height: "calc(100vh - 220px)" }}>
-        <div className="flex items-center justify-between mb-2 shrink-0">
-          <h3 className="text-sm font-semibold text-zinc-300">
-            {focusedSession.repoName ||
-              focusedSession.workingDirectory.split("/").pop()}
-            {" #"}
-            {focusedSession.id.slice(0, 8)}
-          </h3>
-          <button
-            onClick={() => setFocusedSessionId(null)}
-            className="flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-zinc-400 hover:text-zinc-200 bg-zinc-900/50 hover:bg-zinc-800 border border-zinc-800/50 rounded transition-colors titlebar-no-drag"
-          >
-            <svg
-              className="w-3 h-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M9 15L3 9m0 0l6-6m-6 6h18"
-              />
-            </svg>
-            Back to grid
-          </button>
-        </div>
-        <div className="flex-1 min-h-0">
-          <TerminalPane
-            session={focusedSession}
-            toggleState={toggleState}
-            focused={true}
-            onFocus={() => {}}
-          />
-        </div>
-      </div>
-    );
-  }
-
   // Empty state with replay toggle
   if (sessions.length === 0 && replaySessions.length === 0) {
     return (
@@ -178,10 +135,42 @@ export function TerminalGrid({ sessions, toggleState }: TerminalGridProps) {
     );
   }
 
-  // Grid of panes (live or replay)
+  // Grid of panes — always rendered to preserve xterm/SSE state
   return (
     <div>
-      {replaySessions.length > 0 && (
+      {focusedSession && (
+        <div className="fixed inset-0 z-[60] bg-zinc-950 flex items-center justify-between p-4 pt-10 pointer-events-none"
+          style={{ height: "40px" }}
+        >
+          <h3 className="text-sm font-semibold text-zinc-300 pointer-events-auto">
+            {focusedSession.repoName ||
+              focusedSession.workingDirectory.split("/").pop()}
+            {" #"}
+            {focusedSession.id.slice(0, 8)}
+          </h3>
+          <button
+            onClick={() => setFocusedSessionId(null)}
+            className="flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-zinc-400 hover:text-zinc-200 bg-zinc-900/50 hover:bg-zinc-800 border border-zinc-800/50 rounded transition-colors titlebar-no-drag pointer-events-auto"
+          >
+            <svg
+              className="w-3 h-3"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M9 15L3 9m0 0l6-6m-6 6h18"
+              />
+            </svg>
+            Back to grid
+            <kbd className="ml-1 px-1 py-0.5 text-[10px] bg-zinc-800 rounded border border-zinc-700">Esc</kbd>
+          </button>
+        </div>
+      )}
+      {replaySessions.length > 0 && !focusedSession && (
         <div className="flex items-center justify-between mb-3 px-1">
           <div className="flex items-center gap-2">
             <span className="text-xs text-zinc-500">Showing {replaySessions.length} recent sessions</span>
@@ -210,17 +199,27 @@ export function TerminalGrid({ sessions, toggleState }: TerminalGridProps) {
           </button>
         </div>
       )}
-      <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 600px), 1fr))" }}>
-        {displaySessions.map((session) => (
-          <div key={session.id} style={{ height: "400px" }}>
-            <TerminalPane
-              session={session}
-              toggleState={toggleState}
-              focused={false}
-              onFocus={() => setFocusedSessionId(session.id)}
-            />
-          </div>
-        ))}
+      <div className={focusedSession ? "contents" : "grid grid-cols-1 min-[500px]:grid-cols-2 gap-4"}>
+        {displaySessions.map((session) => {
+          const isFocused = session.id === focusedSessionId;
+          return (
+            <div
+              key={session.id}
+              className={isFocused
+                ? "fixed inset-0 z-[59] bg-zinc-950 p-4 pt-[72px] pb-4"
+                : focusedSession ? "hidden" : ""
+              }
+              style={isFocused ? undefined : { height: "400px" }}
+            >
+              <TerminalPane
+                session={session}
+                toggleState={toggleState}
+                focused={isFocused}
+                onFocus={() => setFocusedSessionId(session.id)}
+              />
+            </div>
+          );
+        })}
       </div>
     </div>
   );

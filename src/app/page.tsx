@@ -6,6 +6,8 @@ import { DashboardHeader } from "@/components/DashboardHeader";
 import { KeyboardHints } from "@/components/KeyboardHints";
 import { NewSessionModal } from "@/components/NewSessionModal";
 import { SessionGrid } from "@/components/SessionGrid";
+import { TerminalControls } from "@/components/TerminalControls";
+import { TerminalGrid } from "@/components/TerminalGrid";
 import { useDesktopNotification } from "@/hooks/useDesktopNotification";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useNotificationSound } from "@/hooks/useNotificationSound";
@@ -14,30 +16,47 @@ import { useSessions } from "@/hooks/useSessions";
 import { useSettings } from "@/hooks/useSettings";
 import { flattenGroupedSessions } from "@/lib/group-sessions";
 import { isSessionStale } from "@/lib/stale";
-import { SessionStatus, ViewMode } from "@/lib/types";
+import { defaultTerminalToggles, SessionStatus, type TerminalToggleState, ViewMode } from "@/lib/types";
 
 export default function Dashboard() {
   const { sessions, isLoading, error, hooksActive, refresh } = useSessions();
-  const [targetScreen, setTargetScreen] = useState<number | null>(() => {
-    if (typeof window === "undefined") return null;
-    const saved = localStorage.getItem("targetScreen");
-    return saved !== null ? (saved === "" ? null : parseInt(saved, 10)) : null;
-  });
+  const [targetScreen, setTargetScreen] = useState<number | null>(null);
   const [freshlyChanged, setFreshlyChanged] = useState<Set<string>>(new Set());
   const [modal, setModal] = useState<{ repoPath?: string; repoName?: string } | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>(() => {
-    if (typeof window === "undefined") return "grid";
-    const saved = localStorage.getItem("viewMode");
-    return saved === "grid" || saved === "list" ? saved : "grid";
-  });
-  const [showKeyboardHints, setShowKeyboardHints] = useState(() => {
-    if (typeof window === "undefined") return true;
-    return localStorage.getItem("showKeyboardHints") !== "false";
-  });
-  const [hideStale, setHideStale] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return localStorage.getItem("hideStale") === "true";
-  });
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [showKeyboardHints, setShowKeyboardHints] = useState(true);
+  const [terminalToggleState, setTerminalToggleState] = useState<TerminalToggleState>(defaultTerminalToggles);
+  const [hideStale, setHideStale] = useState(false);
+
+  // Hydrate from localStorage after mount to avoid SSR/client mismatch
+  useEffect(() => {
+    const savedScreen = localStorage.getItem("targetScreen");
+    if (savedScreen !== null) {
+      setTargetScreen(savedScreen === "" ? null : parseInt(savedScreen, 10));
+    }
+
+    const savedView = localStorage.getItem("viewMode");
+    if (savedView === "grid" || savedView === "list" || savedView === "terminal") {
+      setViewMode(savedView);
+    }
+
+    if (localStorage.getItem("showKeyboardHints") === "false") {
+      setShowKeyboardHints(false);
+    }
+
+    const savedToggles = localStorage.getItem("terminalToggleState");
+    if (savedToggles) {
+      try {
+        setTerminalToggleState((prev) => ({ ...prev, ...JSON.parse(savedToggles) }));
+      } catch {
+        // ignore malformed
+      }
+    }
+
+    if (localStorage.getItem("hideStale") === "true") {
+      setHideStale(true);
+    }
+  }, []);
   const [dismissToast, setDismissToast] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<{ latest: string; downloadUrl: string } | null>(null);
   const [updateDismissed, setUpdateDismissed] = useState(false);
@@ -60,6 +79,11 @@ export default function Dashboard() {
   const handleViewModeChange = useCallback((mode: ViewMode) => {
     setViewMode(mode);
     localStorage.setItem("viewMode", mode);
+  }, []);
+
+  const handleTerminalToggleChange = useCallback((next: TerminalToggleState) => {
+    setTerminalToggleState(next);
+    localStorage.setItem("terminalToggleState", JSON.stringify(next));
   }, []);
 
   const handleStartEdit = useCallback((sessionId: string) => {
@@ -328,24 +352,31 @@ export default function Dashboard() {
       )}
 
       {!(isLoading && sessions.length === 0) && (
-        <SessionGrid
-          sessions={visibleSessions}
-          viewMode={viewMode}
-          targetScreen={targetScreen}
-          freshlyChanged={freshlyChanged}
-          selectedIndex={selectedIndex}
-          onSelectIndex={setSelectedIndex}
-          actionFeedback={actionFeedback}
-          prStatuses={prStatuses}
-          onNewSessionInRepo={handleNewInRepo}
-          actedSessions={actedSessions}
-          staleThresholdMinutes={staleThresholdMinutes}
-          onApproveReject={handleApproveReject}
-          editingSessionId={editingSessionId}
-          onStartEdit={handleStartEdit}
-          onSaveMeta={handleSaveMeta}
-          onCancelEdit={handleCancelEdit}
-        />
+        viewMode === "terminal" ? (
+          <div className="space-y-4">
+            <TerminalControls toggleState={terminalToggleState} onToggleChange={handleTerminalToggleChange} />
+            <TerminalGrid sessions={visibleSessions} toggleState={terminalToggleState} />
+          </div>
+        ) : (
+          <SessionGrid
+            sessions={visibleSessions}
+            viewMode={viewMode}
+            targetScreen={targetScreen}
+            freshlyChanged={freshlyChanged}
+            selectedIndex={selectedIndex}
+            onSelectIndex={setSelectedIndex}
+            actionFeedback={actionFeedback}
+            prStatuses={prStatuses}
+            onNewSessionInRepo={handleNewInRepo}
+            actedSessions={actedSessions}
+            staleThresholdMinutes={staleThresholdMinutes}
+            onApproveReject={handleApproveReject}
+            editingSessionId={editingSessionId}
+            onStartEdit={handleStartEdit}
+            onSaveMeta={handleSaveMeta}
+            onCancelEdit={handleCancelEdit}
+          />
+        )
       )}
 
       {sessions.length > 0 && showKeyboardHints && (

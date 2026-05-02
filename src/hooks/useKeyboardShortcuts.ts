@@ -105,7 +105,7 @@ export function useKeyboardShortcuts({
 
       // Cmd+1, Cmd+2, etc. for view mode switching
       if ((e.metaKey || e.ctrlKey) && !e.altKey) {
-        const viewModes: ViewMode[] = ["grid", "list"];
+        const viewModes: ViewMode[] = ["grid", "list", "terminal"];
         const idx = parseInt(e.key, 10) - 1;
         if (idx >= 0 && idx < viewModes.length) {
           e.preventDefault();

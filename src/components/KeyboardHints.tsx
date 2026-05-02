@@ -55,6 +55,7 @@ export function KeyboardHints({
             </span>
           ) : (
             <>
+              <Hint keys="⌘1-3" label="view" />
               <Hint keys="1-9" label="select" />
               {showStaleHint && <Hint keys="S" label={hideStale ? "show stale" : "hide stale"} />}
               {selectedSession ? (

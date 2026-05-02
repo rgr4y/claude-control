@@ -54,7 +54,7 @@ export function DashboardHeader({
               </button>
               <button
                 onClick={() => onViewModeChange("list")}
-                className={`has-tooltip flex items-center justify-center w-8 h-8 rounded-r-lg transition-colors ${viewMode === "list" ? "text-zinc-200 bg-zinc-800" : "text-zinc-600 hover:text-zinc-400"}`}
+                className={`has-tooltip flex items-center justify-center w-8 h-8 transition-colors ${viewMode === "list" ? "text-zinc-200 bg-zinc-800" : "text-zinc-600 hover:text-zinc-400"}`}
                 data-tip="List view (⌘2)"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -63,6 +63,16 @@ export function DashboardHeader({
                     strokeLinejoin="round"
                     d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"
                   />
+                </svg>
+              </button>
+              <button
+                onClick={() => onViewModeChange("terminal")}
+                className={`has-tooltip flex items-center justify-center w-8 h-8 rounded-r-lg transition-colors ${viewMode === "terminal" ? "text-zinc-200 bg-zinc-800" : "text-zinc-600 hover:text-zinc-400"}`}
+                data-tip="Terminal view (⌘3)"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 8.25l3 3-3 3m4.5 0h6" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 5.25A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25v13.5A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V5.25z" />
                 </svg>
               </button>
             </div>

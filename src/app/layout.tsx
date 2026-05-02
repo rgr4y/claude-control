@@ -35,7 +35,7 @@ export default function RootLayout({
         <div className="min-h-screen">
           {/* Draggable title bar for Electron (invisible in browser) */}
           <div className="titlebar-drag h-8 fixed top-0 left-0 right-0 z-50" />
-          <main className="max-w-[1400px] mx-auto px-6 pt-10 pb-8">{children}</main>
+          <main className="max-w-[1800px] mx-auto px-6 pt-10 pb-8">{children}</main>
         </div>
       </body>
     </html>
